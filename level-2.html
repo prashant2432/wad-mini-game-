@@ -1,0 +1,685 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Hangman &mdash; Level 2</title>
+  <link rel="stylesheet" href="base.css">
+  <link rel="stylesheet" href="artwork.css">
+  <link rel="stylesheet" href="logic.css">
+  <link rel="stylesheet" href="wrong-logic.css">
+  <style>
+    #key-e:checked ~ .board .word-slots .slot-e,
+    #key-i:checked ~ .board .word-slots .slot-i,
+    #key-l:checked ~ .board .word-slots .slot-l,
+    #key-p:checked ~ .board .word-slots .slot-p,
+    #key-x:checked ~ .board .word-slots .slot-x {
+      border-bottom-color: var(--slot-line-filled);
+    }
+
+    #key-e:checked ~ .board .word-slots .slot-e .letter,
+    #key-i:checked ~ .board .word-slots .slot-i .letter,
+    #key-l:checked ~ .board .word-slots .slot-l .letter,
+    #key-p:checked ~ .board .word-slots .slot-p .letter,
+    #key-x:checked ~ .board .word-slots .slot-x .letter {
+      opacity: 1;
+      visibility: visible;
+      transform: translateY(0);
+      animation: letter-pop 0.24s ease forwards;
+    }
+
+    #key-e:checked ~ #key-i:checked ~ #key-l:checked ~ #key-p:checked ~ #key-x:checked ~ .keyboard {
+      pointer-events: none;
+      opacity: 0.6;
+    }
+
+    #key-e:checked ~ #key-i:checked ~ #key-l:checked ~ #key-p:checked ~ #key-x:checked ~ .actions .next-btn {
+      border-color: var(--accent-primary);
+      background: var(--accent-primary);
+      color: #ffffff;
+      pointer-events: auto;
+      opacity: 1;
+      cursor: pointer;
+    }
+
+    #key-e:checked ~ #key-i:checked ~ #key-l:checked ~ #key-p:checked ~ #key-x:checked ~ .actions .next-btn::before {
+      content: none;
+    }
+
+    #key-e:checked ~ #key-i:checked ~ #key-l:checked ~ #key-p:checked ~ #key-x:checked ~ .win-overlay {
+      display: flex;
+      position: fixed;
+      inset: 0;
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.4);
+      backdrop-filter: blur(3px);
+      pointer-events: auto;
+      animation: overlay-fade-in 0.25s ease forwards;
+    }
+
+    #key-e:checked ~ #key-i:checked ~ #key-l:checked ~ #key-p:checked ~ #key-x:checked ~ .win-overlay .overlay-card {
+      animation: card-pop-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+  </style>
+</head>
+<body>
+
+  <main class="page">
+    <section class="card" aria-label="Hangman Game">
+      <form class="game" autocomplete="off">
+        <!-- All 26 checkbox state inputs FIRST (direct siblings for :checked ~) -->
+        <input class="key-input wrong" type="checkbox" id="key-a" aria-label="Guess letter A">
+        <input class="key-input wrong" type="checkbox" id="key-b" aria-label="Guess letter B">
+        <input class="key-input wrong" type="checkbox" id="key-c" aria-label="Guess letter C">
+        <input class="key-input wrong" type="checkbox" id="key-d" aria-label="Guess letter D">
+        <input class="key-input correct" type="checkbox" id="key-e" aria-label="Guess letter E">
+        <input class="key-input wrong" type="checkbox" id="key-f" aria-label="Guess letter F">
+        <input class="key-input wrong" type="checkbox" id="key-g" aria-label="Guess letter G">
+        <input class="key-input wrong" type="checkbox" id="key-h" aria-label="Guess letter H">
+        <input class="key-input correct" type="checkbox" id="key-i" aria-label="Guess letter I">
+        <input class="key-input wrong" type="checkbox" id="key-j" aria-label="Guess letter J">
+        <input class="key-input wrong" type="checkbox" id="key-k" aria-label="Guess letter K">
+        <input class="key-input correct" type="checkbox" id="key-l" aria-label="Guess letter L">
+        <input class="key-input wrong" type="checkbox" id="key-m" aria-label="Guess letter M">
+        <input class="key-input wrong" type="checkbox" id="key-n" aria-label="Guess letter N">
+        <input class="key-input wrong" type="checkbox" id="key-o" aria-label="Guess letter O">
+        <input class="key-input correct" type="checkbox" id="key-p" aria-label="Guess letter P">
+        <input class="key-input wrong" type="checkbox" id="key-q" aria-label="Guess letter Q">
+        <input class="key-input wrong" type="checkbox" id="key-r" aria-label="Guess letter R">
+        <input class="key-input wrong" type="checkbox" id="key-s" aria-label="Guess letter S">
+        <input class="key-input wrong" type="checkbox" id="key-t" aria-label="Guess letter T">
+        <input class="key-input wrong" type="checkbox" id="key-u" aria-label="Guess letter U">
+        <input class="key-input wrong" type="checkbox" id="key-v" aria-label="Guess letter V">
+        <input class="key-input wrong" type="checkbox" id="key-w" aria-label="Guess letter W">
+        <input class="key-input correct" type="checkbox" id="key-x" aria-label="Guess letter X">
+        <input class="key-input wrong" type="checkbox" id="key-y" aria-label="Guess letter Y">
+        <input class="key-input wrong" type="checkbox" id="key-z" aria-label="Guess letter Z">
+        <input class="state-toggle" type="checkbox" id="hint-toggle" aria-label="Toggle hint">
+
+        <!-- Single clean top header row -->
+        <header class="top-bar">
+          <div class="level-meta">Level 2 / 5 &middot; Medium</div>
+          <h1 class="game-title">HANGMAN</h1>
+          <div class="top-spacer" aria-hidden="true"></div>
+        </header>
+
+        <!-- Upper board: Gallows + Word clue/slots/hearts/hint -->
+        <div class="board">
+          <div class="gallows-card">
+            <div class="gallows-area" aria-label="Hangman figure">
+              <!-- 1. Head -->
+              <div class="part-window part-head" aria-hidden="true">
+                <div class="figure-head"></div>
+                <div class="thresh-cover-stack" style="--k: 1;" aria-hidden="true">
+                  <div class="thresh-step step-a"></div>
+                  <div class="thresh-step step-b"></div>
+                  <div class="thresh-step step-c"></div>
+                  <div class="thresh-step step-d"></div>
+                  <div class="thresh-step step-e"></div>
+                  <div class="thresh-step step-f"></div>
+                  <div class="thresh-step step-g"></div>
+                  <div class="thresh-step step-h"></div>
+                  <div class="thresh-step step-i"></div>
+                  <div class="thresh-step step-j"></div>
+                  <div class="thresh-step step-k"></div>
+                  <div class="thresh-step step-l"></div>
+                  <div class="thresh-step step-m"></div>
+                  <div class="thresh-step step-n"></div>
+                  <div class="thresh-step step-o"></div>
+                  <div class="thresh-step step-p"></div>
+                  <div class="thresh-step step-q"></div>
+                  <div class="thresh-step step-r"></div>
+                  <div class="thresh-step step-s"></div>
+                  <div class="thresh-step step-t"></div>
+                  <div class="thresh-step step-u"></div>
+                  <div class="thresh-step step-v"></div>
+                  <div class="thresh-step step-w"></div>
+                  <div class="thresh-step step-x"></div>
+                  <div class="thresh-step step-y"></div>
+                  <div class="thresh-step step-z"></div>
+                  <div class="thresh-cover"></div>
+                </div>
+              </div>
+
+              <!-- 2. Torso -->
+              <div class="part-window part-torso" aria-hidden="true">
+                <div class="figure-body"></div>
+                <div class="thresh-cover-stack" style="--k: 2;" aria-hidden="true">
+                  <div class="thresh-step step-a"></div>
+                  <div class="thresh-step step-b"></div>
+                  <div class="thresh-step step-c"></div>
+                  <div class="thresh-step step-d"></div>
+                  <div class="thresh-step step-e"></div>
+                  <div class="thresh-step step-f"></div>
+                  <div class="thresh-step step-g"></div>
+                  <div class="thresh-step step-h"></div>
+                  <div class="thresh-step step-i"></div>
+                  <div class="thresh-step step-j"></div>
+                  <div class="thresh-step step-k"></div>
+                  <div class="thresh-step step-l"></div>
+                  <div class="thresh-step step-m"></div>
+                  <div class="thresh-step step-n"></div>
+                  <div class="thresh-step step-o"></div>
+                  <div class="thresh-step step-p"></div>
+                  <div class="thresh-step step-q"></div>
+                  <div class="thresh-step step-r"></div>
+                  <div class="thresh-step step-s"></div>
+                  <div class="thresh-step step-t"></div>
+                  <div class="thresh-step step-u"></div>
+                  <div class="thresh-step step-v"></div>
+                  <div class="thresh-step step-w"></div>
+                  <div class="thresh-step step-x"></div>
+                  <div class="thresh-step step-y"></div>
+                  <div class="thresh-step step-z"></div>
+                  <div class="thresh-cover"></div>
+                </div>
+              </div>
+
+              <!-- 3. Left Arm -->
+              <div class="part-window part-arm-left" aria-hidden="true">
+                <svg class="part-svg" viewBox="0 0 24 30" aria-hidden="true">
+                  <line x1="24" y1="2" x2="4" y2="26"></line>
+                </svg>
+                <div class="thresh-cover-stack" style="--k: 3;" aria-hidden="true">
+                  <div class="thresh-step step-a"></div>
+                  <div class="thresh-step step-b"></div>
+                  <div class="thresh-step step-c"></div>
+                  <div class="thresh-step step-d"></div>
+                  <div class="thresh-step step-e"></div>
+                  <div class="thresh-step step-f"></div>
+                  <div class="thresh-step step-g"></div>
+                  <div class="thresh-step step-h"></div>
+                  <div class="thresh-step step-i"></div>
+                  <div class="thresh-step step-j"></div>
+                  <div class="thresh-step step-k"></div>
+                  <div class="thresh-step step-l"></div>
+                  <div class="thresh-step step-m"></div>
+                  <div class="thresh-step step-n"></div>
+                  <div class="thresh-step step-o"></div>
+                  <div class="thresh-step step-p"></div>
+                  <div class="thresh-step step-q"></div>
+                  <div class="thresh-step step-r"></div>
+                  <div class="thresh-step step-s"></div>
+                  <div class="thresh-step step-t"></div>
+                  <div class="thresh-step step-u"></div>
+                  <div class="thresh-step step-v"></div>
+                  <div class="thresh-step step-w"></div>
+                  <div class="thresh-step step-x"></div>
+                  <div class="thresh-step step-y"></div>
+                  <div class="thresh-step step-z"></div>
+                  <div class="thresh-cover"></div>
+                </div>
+              </div>
+
+              <!-- 4. Right Arm -->
+              <div class="part-window part-arm-right" aria-hidden="true">
+                <svg class="part-svg" viewBox="0 0 24 30" aria-hidden="true">
+                  <line x1="0" y1="2" x2="20" y2="26"></line>
+                </svg>
+                <div class="thresh-cover-stack" style="--k: 4;" aria-hidden="true">
+                  <div class="thresh-step step-a"></div>
+                  <div class="thresh-step step-b"></div>
+                  <div class="thresh-step step-c"></div>
+                  <div class="thresh-step step-d"></div>
+                  <div class="thresh-step step-e"></div>
+                  <div class="thresh-step step-f"></div>
+                  <div class="thresh-step step-g"></div>
+                  <div class="thresh-step step-h"></div>
+                  <div class="thresh-step step-i"></div>
+                  <div class="thresh-step step-j"></div>
+                  <div class="thresh-step step-k"></div>
+                  <div class="thresh-step step-l"></div>
+                  <div class="thresh-step step-m"></div>
+                  <div class="thresh-step step-n"></div>
+                  <div class="thresh-step step-o"></div>
+                  <div class="thresh-step step-p"></div>
+                  <div class="thresh-step step-q"></div>
+                  <div class="thresh-step step-r"></div>
+                  <div class="thresh-step step-s"></div>
+                  <div class="thresh-step step-t"></div>
+                  <div class="thresh-step step-u"></div>
+                  <div class="thresh-step step-v"></div>
+                  <div class="thresh-step step-w"></div>
+                  <div class="thresh-step step-x"></div>
+                  <div class="thresh-step step-y"></div>
+                  <div class="thresh-step step-z"></div>
+                  <div class="thresh-cover"></div>
+                </div>
+              </div>
+
+              <!-- 5. Left Leg -->
+              <div class="part-window part-leg-left" aria-hidden="true">
+                <svg class="part-svg" viewBox="0 0 24 36" aria-hidden="true">
+                  <line x1="23" y1="1" x2="4" y2="33"></line>
+                </svg>
+                <div class="thresh-cover-stack" style="--k: 5;" aria-hidden="true">
+                  <div class="thresh-step step-a"></div>
+                  <div class="thresh-step step-b"></div>
+                  <div class="thresh-step step-c"></div>
+                  <div class="thresh-step step-d"></div>
+                  <div class="thresh-step step-e"></div>
+                  <div class="thresh-step step-f"></div>
+                  <div class="thresh-step step-g"></div>
+                  <div class="thresh-step step-h"></div>
+                  <div class="thresh-step step-i"></div>
+                  <div class="thresh-step step-j"></div>
+                  <div class="thresh-step step-k"></div>
+                  <div class="thresh-step step-l"></div>
+                  <div class="thresh-step step-m"></div>
+                  <div class="thresh-step step-n"></div>
+                  <div class="thresh-step step-o"></div>
+                  <div class="thresh-step step-p"></div>
+                  <div class="thresh-step step-q"></div>
+                  <div class="thresh-step step-r"></div>
+                  <div class="thresh-step step-s"></div>
+                  <div class="thresh-step step-t"></div>
+                  <div class="thresh-step step-u"></div>
+                  <div class="thresh-step step-v"></div>
+                  <div class="thresh-step step-w"></div>
+                  <div class="thresh-step step-x"></div>
+                  <div class="thresh-step step-y"></div>
+                  <div class="thresh-step step-z"></div>
+                  <div class="thresh-cover"></div>
+                </div>
+              </div>
+
+              <!-- 6. Right Leg -->
+              <div class="part-window part-leg-right" aria-hidden="true">
+                <svg class="part-svg" viewBox="0 0 24 36" aria-hidden="true">
+                  <line x1="1" y1="1" x2="20" y2="33"></line>
+                </svg>
+                <div class="thresh-cover-stack" style="--k: 6;" aria-hidden="true">
+                  <div class="thresh-step step-a"></div>
+                  <div class="thresh-step step-b"></div>
+                  <div class="thresh-step step-c"></div>
+                  <div class="thresh-step step-d"></div>
+                  <div class="thresh-step step-e"></div>
+                  <div class="thresh-step step-f"></div>
+                  <div class="thresh-step step-g"></div>
+                  <div class="thresh-step step-h"></div>
+                  <div class="thresh-step step-i"></div>
+                  <div class="thresh-step step-j"></div>
+                  <div class="thresh-step step-k"></div>
+                  <div class="thresh-step step-l"></div>
+                  <div class="thresh-step step-m"></div>
+                  <div class="thresh-step step-n"></div>
+                  <div class="thresh-step step-o"></div>
+                  <div class="thresh-step step-p"></div>
+                  <div class="thresh-step step-q"></div>
+                  <div class="thresh-step step-r"></div>
+                  <div class="thresh-step step-s"></div>
+                  <div class="thresh-step step-t"></div>
+                  <div class="thresh-step step-u"></div>
+                  <div class="thresh-step step-v"></div>
+                  <div class="thresh-step step-w"></div>
+                  <div class="thresh-step step-x"></div>
+                  <div class="thresh-step step-y"></div>
+                  <div class="thresh-step step-z"></div>
+                  <div class="thresh-cover"></div>
+                </div>
+              </div>
+
+              <!-- Minimalist gallows frame -->
+              <div class="gallows-frame" aria-hidden="true">
+                <div class="gallows-base"></div>
+                <div class="gallows-pole"></div>
+                <div class="gallows-beam"></div>
+                <div class="gallows-brace"></div>
+                <div class="gallows-rope"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="word-panel">
+            <div class="clue-box">
+              <span class="clue-kicker">Graphics &amp; Design</span>
+              <p class="clue-text">The tiniest single dot of color that forms a digital screen image.</p>
+            </div>
+
+            <div class="word-slots" aria-label="Secret word slots">
+              <div class="slot slot-p"><span class="letter">P</span></div>
+              <div class="slot slot-i"><span class="letter">I</span></div>
+              <div class="slot slot-x"><span class="letter">X</span></div>
+              <div class="slot slot-e"><span class="letter">E</span></div>
+              <div class="slot slot-l"><span class="letter">L</span></div>
+            </div>
+
+            <!-- 6 Hearts (single clear chance counter) -->
+            <div class="hearts-row" aria-label="Remaining chances">
+              <div class="heart-window" style="--k: 6;" aria-hidden="true">
+                <div class="heart-gray"><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M12 20.35l-1.3-.18C10.5 20.1 2 14.3 2 8.9 2 5.9 4.4 3.5 7.4 3.5c1.7 0 3.3.8 4.6 2.1 1.3-1.3 2.9-2.1 4.6-2.1 3 0 5.4 2.4 5.4 5.4 0 5.4-8.5 11.2-8.7 11.27L12 20.35z"/></svg></div>
+                <div class="thresh-cover-stack" style="--k: 6;" aria-hidden="true">
+                  <div class="thresh-step step-a"></div>
+                  <div class="thresh-step step-b"></div>
+                  <div class="thresh-step step-c"></div>
+                  <div class="thresh-step step-d"></div>
+                  <div class="thresh-step step-e"></div>
+                  <div class="thresh-step step-f"></div>
+                  <div class="thresh-step step-g"></div>
+                  <div class="thresh-step step-h"></div>
+                  <div class="thresh-step step-i"></div>
+                  <div class="thresh-step step-j"></div>
+                  <div class="thresh-step step-k"></div>
+                  <div class="thresh-step step-l"></div>
+                  <div class="thresh-step step-m"></div>
+                  <div class="thresh-step step-n"></div>
+                  <div class="thresh-step step-o"></div>
+                  <div class="thresh-step step-p"></div>
+                  <div class="thresh-step step-q"></div>
+                  <div class="thresh-step step-r"></div>
+                  <div class="thresh-step step-s"></div>
+                  <div class="thresh-step step-t"></div>
+                  <div class="thresh-step step-u"></div>
+                  <div class="thresh-step step-v"></div>
+                  <div class="thresh-step step-w"></div>
+                  <div class="thresh-step step-x"></div>
+                  <div class="thresh-step step-y"></div>
+                  <div class="thresh-step step-z"></div>
+                  <div class="thresh-cover heart-red-cover"></div>
+                </div>
+              </div>
+              <div class="heart-window" style="--k: 5;" aria-hidden="true">
+                <div class="heart-gray"><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M12 20.35l-1.3-.18C10.5 20.1 2 14.3 2 8.9 2 5.9 4.4 3.5 7.4 3.5c1.7 0 3.3.8 4.6 2.1 1.3-1.3 2.9-2.1 4.6-2.1 3 0 5.4 2.4 5.4 5.4 0 5.4-8.5 11.2-8.7 11.27L12 20.35z"/></svg></div>
+                <div class="thresh-cover-stack" style="--k: 5;" aria-hidden="true">
+                  <div class="thresh-step step-a"></div>
+                  <div class="thresh-step step-b"></div>
+                  <div class="thresh-step step-c"></div>
+                  <div class="thresh-step step-d"></div>
+                  <div class="thresh-step step-e"></div>
+                  <div class="thresh-step step-f"></div>
+                  <div class="thresh-step step-g"></div>
+                  <div class="thresh-step step-h"></div>
+                  <div class="thresh-step step-i"></div>
+                  <div class="thresh-step step-j"></div>
+                  <div class="thresh-step step-k"></div>
+                  <div class="thresh-step step-l"></div>
+                  <div class="thresh-step step-m"></div>
+                  <div class="thresh-step step-n"></div>
+                  <div class="thresh-step step-o"></div>
+                  <div class="thresh-step step-p"></div>
+                  <div class="thresh-step step-q"></div>
+                  <div class="thresh-step step-r"></div>
+                  <div class="thresh-step step-s"></div>
+                  <div class="thresh-step step-t"></div>
+                  <div class="thresh-step step-u"></div>
+                  <div class="thresh-step step-v"></div>
+                  <div class="thresh-step step-w"></div>
+                  <div class="thresh-step step-x"></div>
+                  <div class="thresh-step step-y"></div>
+                  <div class="thresh-step step-z"></div>
+                  <div class="thresh-cover heart-red-cover"></div>
+                </div>
+              </div>
+              <div class="heart-window" style="--k: 4;" aria-hidden="true">
+                <div class="heart-gray"><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M12 20.35l-1.3-.18C10.5 20.1 2 14.3 2 8.9 2 5.9 4.4 3.5 7.4 3.5c1.7 0 3.3.8 4.6 2.1 1.3-1.3 2.9-2.1 4.6-2.1 3 0 5.4 2.4 5.4 5.4 0 5.4-8.5 11.2-8.7 11.27L12 20.35z"/></svg></div>
+                <div class="thresh-cover-stack" style="--k: 4;" aria-hidden="true">
+                  <div class="thresh-step step-a"></div>
+                  <div class="thresh-step step-b"></div>
+                  <div class="thresh-step step-c"></div>
+                  <div class="thresh-step step-d"></div>
+                  <div class="thresh-step step-e"></div>
+                  <div class="thresh-step step-f"></div>
+                  <div class="thresh-step step-g"></div>
+                  <div class="thresh-step step-h"></div>
+                  <div class="thresh-step step-i"></div>
+                  <div class="thresh-step step-j"></div>
+                  <div class="thresh-step step-k"></div>
+                  <div class="thresh-step step-l"></div>
+                  <div class="thresh-step step-m"></div>
+                  <div class="thresh-step step-n"></div>
+                  <div class="thresh-step step-o"></div>
+                  <div class="thresh-step step-p"></div>
+                  <div class="thresh-step step-q"></div>
+                  <div class="thresh-step step-r"></div>
+                  <div class="thresh-step step-s"></div>
+                  <div class="thresh-step step-t"></div>
+                  <div class="thresh-step step-u"></div>
+                  <div class="thresh-step step-v"></div>
+                  <div class="thresh-step step-w"></div>
+                  <div class="thresh-step step-x"></div>
+                  <div class="thresh-step step-y"></div>
+                  <div class="thresh-step step-z"></div>
+                  <div class="thresh-cover heart-red-cover"></div>
+                </div>
+              </div>
+              <div class="heart-window" style="--k: 3;" aria-hidden="true">
+                <div class="heart-gray"><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M12 20.35l-1.3-.18C10.5 20.1 2 14.3 2 8.9 2 5.9 4.4 3.5 7.4 3.5c1.7 0 3.3.8 4.6 2.1 1.3-1.3 2.9-2.1 4.6-2.1 3 0 5.4 2.4 5.4 5.4 0 5.4-8.5 11.2-8.7 11.27L12 20.35z"/></svg></div>
+                <div class="thresh-cover-stack" style="--k: 3;" aria-hidden="true">
+                  <div class="thresh-step step-a"></div>
+                  <div class="thresh-step step-b"></div>
+                  <div class="thresh-step step-c"></div>
+                  <div class="thresh-step step-d"></div>
+                  <div class="thresh-step step-e"></div>
+                  <div class="thresh-step step-f"></div>
+                  <div class="thresh-step step-g"></div>
+                  <div class="thresh-step step-h"></div>
+                  <div class="thresh-step step-i"></div>
+                  <div class="thresh-step step-j"></div>
+                  <div class="thresh-step step-k"></div>
+                  <div class="thresh-step step-l"></div>
+                  <div class="thresh-step step-m"></div>
+                  <div class="thresh-step step-n"></div>
+                  <div class="thresh-step step-o"></div>
+                  <div class="thresh-step step-p"></div>
+                  <div class="thresh-step step-q"></div>
+                  <div class="thresh-step step-r"></div>
+                  <div class="thresh-step step-s"></div>
+                  <div class="thresh-step step-t"></div>
+                  <div class="thresh-step step-u"></div>
+                  <div class="thresh-step step-v"></div>
+                  <div class="thresh-step step-w"></div>
+                  <div class="thresh-step step-x"></div>
+                  <div class="thresh-step step-y"></div>
+                  <div class="thresh-step step-z"></div>
+                  <div class="thresh-cover heart-red-cover"></div>
+                </div>
+              </div>
+              <div class="heart-window" style="--k: 2;" aria-hidden="true">
+                <div class="heart-gray"><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M12 20.35l-1.3-.18C10.5 20.1 2 14.3 2 8.9 2 5.9 4.4 3.5 7.4 3.5c1.7 0 3.3.8 4.6 2.1 1.3-1.3 2.9-2.1 4.6-2.1 3 0 5.4 2.4 5.4 5.4 0 5.4-8.5 11.2-8.7 11.27L12 20.35z"/></svg></div>
+                <div class="thresh-cover-stack" style="--k: 2;" aria-hidden="true">
+                  <div class="thresh-step step-a"></div>
+                  <div class="thresh-step step-b"></div>
+                  <div class="thresh-step step-c"></div>
+                  <div class="thresh-step step-d"></div>
+                  <div class="thresh-step step-e"></div>
+                  <div class="thresh-step step-f"></div>
+                  <div class="thresh-step step-g"></div>
+                  <div class="thresh-step step-h"></div>
+                  <div class="thresh-step step-i"></div>
+                  <div class="thresh-step step-j"></div>
+                  <div class="thresh-step step-k"></div>
+                  <div class="thresh-step step-l"></div>
+                  <div class="thresh-step step-m"></div>
+                  <div class="thresh-step step-n"></div>
+                  <div class="thresh-step step-o"></div>
+                  <div class="thresh-step step-p"></div>
+                  <div class="thresh-step step-q"></div>
+                  <div class="thresh-step step-r"></div>
+                  <div class="thresh-step step-s"></div>
+                  <div class="thresh-step step-t"></div>
+                  <div class="thresh-step step-u"></div>
+                  <div class="thresh-step step-v"></div>
+                  <div class="thresh-step step-w"></div>
+                  <div class="thresh-step step-x"></div>
+                  <div class="thresh-step step-y"></div>
+                  <div class="thresh-step step-z"></div>
+                  <div class="thresh-cover heart-red-cover"></div>
+                </div>
+              </div>
+              <div class="heart-window" style="--k: 1;" aria-hidden="true">
+                <div class="heart-gray"><svg viewBox="0 0 24 32" aria-hidden="true"><path d="M12 20.35l-1.3-.18C10.5 20.1 2 14.3 2 8.9 2 5.9 4.4 3.5 7.4 3.5c1.7 0 3.3.8 4.6 2.1 1.3-1.3 2.9-2.1 4.6-2.1 3 0 5.4 2.4 5.4 5.4 0 5.4-8.5 11.2-8.7 11.27L12 20.35z"/></svg></div>
+                <div class="thresh-cover-stack" style="--k: 1;" aria-hidden="true">
+                  <div class="thresh-step step-a"></div>
+                  <div class="thresh-step step-b"></div>
+                  <div class="thresh-step step-c"></div>
+                  <div class="thresh-step step-d"></div>
+                  <div class="thresh-step step-e"></div>
+                  <div class="thresh-step step-f"></div>
+                  <div class="thresh-step step-g"></div>
+                  <div class="thresh-step step-h"></div>
+                  <div class="thresh-step step-i"></div>
+                  <div class="thresh-step step-j"></div>
+                  <div class="thresh-step step-k"></div>
+                  <div class="thresh-step step-l"></div>
+                  <div class="thresh-step step-m"></div>
+                  <div class="thresh-step step-n"></div>
+                  <div class="thresh-step step-o"></div>
+                  <div class="thresh-step step-p"></div>
+                  <div class="thresh-step step-q"></div>
+                  <div class="thresh-step step-r"></div>
+                  <div class="thresh-step step-s"></div>
+                  <div class="thresh-step step-t"></div>
+                  <div class="thresh-step step-u"></div>
+                  <div class="thresh-step step-v"></div>
+                  <div class="thresh-step step-w"></div>
+                  <div class="thresh-step step-x"></div>
+                  <div class="thresh-step step-y"></div>
+                  <div class="thresh-step step-z"></div>
+                  <div class="thresh-cover heart-red-cover"></div>
+                </div>
+              </div>
+            </div>
+
+            <div class="hint-area">
+              <label class="hint-btn" for="hint-toggle"></label>
+              <div class="hint-drawer">Starts with P &bull; 5 letters &bull; Ends with L.</div>
+              <div class="autohint-window">
+                <div class="autohint-content">Extra clue: Screens pack millions of these into a display.</div>
+                <div class="thresh-cover-stack" style="--k: 4;" aria-hidden="true">
+                  <div class="thresh-step step-a"></div>
+                  <div class="thresh-step step-b"></div>
+                  <div class="thresh-step step-c"></div>
+                  <div class="thresh-step step-d"></div>
+                  <div class="thresh-step step-e"></div>
+                  <div class="thresh-step step-f"></div>
+                  <div class="thresh-step step-g"></div>
+                  <div class="thresh-step step-h"></div>
+                  <div class="thresh-step step-i"></div>
+                  <div class="thresh-step step-j"></div>
+                  <div class="thresh-step step-k"></div>
+                  <div class="thresh-step step-l"></div>
+                  <div class="thresh-step step-m"></div>
+                  <div class="thresh-step step-n"></div>
+                  <div class="thresh-step step-o"></div>
+                  <div class="thresh-step step-p"></div>
+                  <div class="thresh-step step-q"></div>
+                  <div class="thresh-step step-r"></div>
+                  <div class="thresh-step step-s"></div>
+                  <div class="thresh-step step-t"></div>
+                  <div class="thresh-step step-u"></div>
+                  <div class="thresh-step step-v"></div>
+                  <div class="thresh-step step-w"></div>
+                  <div class="thresh-step step-x"></div>
+                  <div class="thresh-step step-y"></div>
+                  <div class="thresh-step step-z"></div>
+                  <div class="thresh-cover"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Soft QWERTY keyboard -->
+        <div class="keyboard" role="group" aria-label="Letter keyboard">
+          <div class="keyboard-row">
+            <label class="key" for="key-q">Q</label>
+            <label class="key" for="key-w">W</label>
+            <label class="key" for="key-e">E</label>
+            <label class="key" for="key-r">R</label>
+            <label class="key" for="key-t">T</label>
+            <label class="key" for="key-y">Y</label>
+            <label class="key" for="key-u">U</label>
+            <label class="key" for="key-i">I</label>
+            <label class="key" for="key-o">O</label>
+            <label class="key" for="key-p">P</label>
+          </div>
+          <div class="keyboard-row">
+            <label class="key" for="key-a">A</label>
+            <label class="key" for="key-s">S</label>
+            <label class="key" for="key-d">D</label>
+            <label class="key" for="key-f">F</label>
+            <label class="key" for="key-g">G</label>
+            <label class="key" for="key-h">H</label>
+            <label class="key" for="key-j">J</label>
+            <label class="key" for="key-k">K</label>
+            <label class="key" for="key-l">L</label>
+          </div>
+          <div class="keyboard-row">
+            <label class="key" for="key-z">Z</label>
+            <label class="key" for="key-x">X</label>
+            <label class="key" for="key-c">C</label>
+            <label class="key" for="key-v">V</label>
+            <label class="key" for="key-b">B</label>
+            <label class="key" for="key-n">N</label>
+            <label class="key" for="key-m">M</label>
+          </div>
+        </div>
+
+        <!-- Reset + Locked Next Level (unlocks on win) -->
+        <div class="actions">
+          <button type="reset" class="reset-btn">Reset</button>
+          <a class="next-btn" href="level-3.html" aria-label="Next level">Next Level</a>
+        </div>
+
+        <!-- Win overlay -->
+        <div class="win-overlay" role="dialog" aria-label="You win">
+          <div class="overlay-card overlay-win">
+            <p class="overlay-badge">Level 2 Cleared</p>
+            <h2 class="overlay-title">YOU WIN!</h2>
+            <p class="overlay-text">The word was <strong>PIXEL</strong></p>
+            <div class="overlay-actions">
+              <a class="next-btn overlay-next-btn" href="level-3.html">Next Level &rarr;</a>
+              <button type="reset" class="reset-btn overlay-reset-btn">Play Again</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Game Over overlay trigger (-600vh offset push trick) -->
+        <div class="lose-trigger" role="dialog" aria-label="Game over">
+          <div class="lose-inner">
+            <div class="lose-step lose-step-a"></div>
+            <div class="lose-step lose-step-b"></div>
+            <div class="lose-step lose-step-c"></div>
+            <div class="lose-step lose-step-d"></div>
+            <div class="lose-step lose-step-e"></div>
+            <div class="lose-step lose-step-f"></div>
+            <div class="lose-step lose-step-g"></div>
+            <div class="lose-step lose-step-h"></div>
+            <div class="lose-step lose-step-i"></div>
+            <div class="lose-step lose-step-j"></div>
+            <div class="lose-step lose-step-k"></div>
+            <div class="lose-step lose-step-l"></div>
+            <div class="lose-step lose-step-m"></div>
+            <div class="lose-step lose-step-n"></div>
+            <div class="lose-step lose-step-o"></div>
+            <div class="lose-step lose-step-p"></div>
+            <div class="lose-step lose-step-q"></div>
+            <div class="lose-step lose-step-r"></div>
+            <div class="lose-step lose-step-s"></div>
+            <div class="lose-step lose-step-t"></div>
+            <div class="lose-step lose-step-u"></div>
+            <div class="lose-step lose-step-v"></div>
+            <div class="lose-step lose-step-w"></div>
+            <div class="lose-step lose-step-x"></div>
+            <div class="lose-step lose-step-y"></div>
+            <div class="lose-step lose-step-z"></div>
+            <div class="lose-panel">
+              <div class="overlay-card overlay-lose">
+                <p class="overlay-badge">Out of Hearts</p>
+                <h2 class="overlay-title">GAME OVER</h2>
+                <p class="overlay-text">The word was <strong>PIXEL</strong></p>
+                <div class="overlay-actions">
+                  <button type="reset" class="reset-btn overlay-reset-btn">Try Again</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </form>
+    </section>
+  </main>
+</body>
+</html>

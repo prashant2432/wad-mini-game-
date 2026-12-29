@@ -1,0 +1,612 @@
+/* ==========================================================================
+   base.css
+   Clean minimalist Hangman UI (Light mode):
+   - No fake browser window bar
+   - Single top bar: Level/Difficulty | HANGMAN
+   - Clean underline word slots
+   - 6 Hearts chance counter (red -> gray right-to-left)
+   - Subtle hint toggle + compact auto-hint lifeline
+   - Soft QWERTY keyboard (wrong keys softly fade, no harsh X)
+   - Reset + locked "Next Level" button (unlocks when won)
+   ========================================================================== */
+
+:root {
+  --bg-page: #f1f5f9;
+  --bg-card: #ffffff;
+  --bg-gallows: #f8fafc;
+  --bg-subtle: #f1f5f9;
+  --bg-key: #eef2f6;
+  --bg-key-hover: #e2e8f0;
+  --bg-key-used: #f8fafc;
+  --text-heading: #0f172a;
+  --text-main: #1e293b;
+  --text-muted: #64748b;
+  --text-faint: #cbd5e1;
+  --border-main: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --slot-line: #94a3b8;
+  --slot-line-filled: #334155;
+  --gallows-stroke: #334155;
+  --figure-color: #1e293b;
+  --accent-correct: #15803d;
+  --accent-correct-hover: #166534;
+  --accent-wrong: #ef4444;
+  --accent-primary: #2563eb;
+  --accent-primary-hover: #1d4ed8;
+  --hint-bg: #fffbeb;
+  --hint-border: #fde68a;
+  --hint-text: #92400e;
+  --radius-card: 22px;
+  --radius-key: 10px;
+  --shadow-card: 0 18px 48px rgba(15, 23, 42, 0.08);
+  --heart-gray: #e2e8f0;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  min-height: 100%;
+}
+
+body {
+  font-family: "Segoe UI", system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+  line-height: 1.4;
+}
+
+/* Visually hide checkboxes without breaking labels or CSS counters */
+.state-toggle,
+.key-input {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+}
+
+.page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 16px;
+  color: var(--text-main);
+  background: var(--bg-page);
+  transition: background 0.25s ease, color 0.2s ease;
+}
+
+/* Clean card container (no fake browser window chrome) */
+.card {
+  width: 100%;
+  max-width: 720px;
+  background: var(--bg-card);
+  border-radius: var(--radius-card);
+  box-shadow: var(--shadow-card);
+  border: 1px solid var(--border-main);
+  overflow: hidden;
+  transition: background 0.25s ease, border-color 0.2s ease;
+}
+
+.game {
+  position: relative;
+  padding: 24px 32px 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Single top header row: Level/Difficulty | HANGMAN | Dark toggle */
+.top-bar {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 12px;
+}
+
+.level-meta {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.game-title {
+  margin: 0;
+  font-size: clamp(1.35rem, 3vw, 1.75rem);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  color: var(--text-heading);
+  text-align: center;
+}
+
+.top-spacer {
+  width: 1px;
+}
+
+/* Upper board layout */
+.board {
+  display: grid;
+  grid-template-columns: 204px 1fr;
+  align-items: center;
+  gap: 32px;
+}
+
+.gallows-card {
+  background: var(--bg-gallows);
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.gallows-area {
+  position: relative;
+  width: 180px;
+  height: 192px;
+  overflow: hidden;
+  background: var(--bg-gallows);
+}
+
+/* Word panel: clue, underline word slots, hearts, hint */
+.word-panel {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 18px;
+  width: 100%;
+  text-align: center;
+}
+
+.clue-box {
+  width: 100%;
+  max-width: 390px;
+}
+
+.clue-kicker {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--accent-primary);
+  margin-bottom: 6px;
+}
+
+.clue-text {
+  margin: 0;
+  font-size: 1rem;
+  font-weight: 500;
+  line-height: 1.45;
+  color: var(--text-main);
+}
+
+/* Clean underline letter slots (matching sketch) */
+.word-slots {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 12px;
+  flex-wrap: nowrap;
+  padding-top: 6px;
+}
+
+.slot {
+  width: 46px;
+  height: 52px;
+  border-bottom: 3.5px solid var(--slot-line);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding-bottom: 6px;
+  transition: border-color 0.2s ease;
+}
+
+.letter {
+  font-size: 2.15rem;
+  font-weight: 800;
+  color: var(--text-heading);
+  line-height: 1;
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(6px);
+  user-select: none;
+  transition: opacity 0.22s ease, transform 0.22s ease, visibility 0.22s ease;
+}
+
+/* 6 Hearts row (single clear chance counter) */
+.hearts-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+}
+
+.heart-window {
+  --step: 32px;
+  position: relative;
+  width: 24px;
+  height: 24px;
+  overflow: hidden;
+}
+
+.heart-gray {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.heart-gray svg {
+  width: 22px;
+  height: 22px;
+  fill: var(--heart-gray);
+}
+
+/* Subtle hint button */
+.hint-area {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 390px;
+}
+
+.hint-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 4px 10px;
+  border-radius: 8px;
+  color: var(--text-muted);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: color 0.15s ease, background 0.15s ease;
+}
+
+.hint-btn:hover {
+  color: var(--text-heading);
+  background: var(--bg-subtle);
+}
+
+.hint-btn::before {
+  content: "\1F4A1";
+  font-size: 0.88rem;
+}
+
+.hint-btn::after {
+  content: "Show hint";
+}
+
+#hint-toggle:checked ~ .board .hint-btn::after {
+  content: "Hide hint";
+}
+
+.hint-drawer {
+  display: none;
+  width: 100%;
+  padding: 8px 12px;
+  border-radius: 10px;
+  background: var(--hint-bg);
+  border: 1px solid var(--hint-border);
+  color: var(--hint-text);
+  font-size: 0.84rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Compact auto-hint revealed at 4 wrong guesses */
+.autohint-window {
+  --step: 80px;
+  --k: 4;
+  --cover-bg: var(--bg-card);
+  position: relative;
+  width: 100%;
+  min-height: 36px;
+  overflow: hidden;
+  border-radius: 10px;
+}
+
+.autohint-content {
+  width: 100%;
+  min-height: 36px;
+  padding: 7px 12px;
+  border-radius: 10px;
+  background: var(--hint-bg);
+  border: 1px solid var(--hint-border);
+  color: var(--hint-text);
+  font-size: 0.8rem;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+/* Shared threshold cover engine (body parts, hearts, auto-hint) */
+.thresh-cover-stack {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: calc((var(--k) - 1) * var(--step) * -1);
+  z-index: 2;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+
+.thresh-step {
+  display: none;
+  width: 100%;
+  height: var(--step);
+  flex-shrink: 0;
+}
+
+.thresh-cover {
+  width: 100%;
+  height: calc(var(--k) * var(--step));
+  flex-shrink: 0;
+  background-color: var(--cover-bg, var(--bg-gallows));
+  transition: background-color 0.25s ease;
+}
+
+.thresh-cover.heart-red-cover {
+  width: 24px;
+  height: calc(var(--k) * 32px);
+  flex-shrink: 0;
+  background-color: var(--bg-card);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='32' viewBox='0 0 24 32'%3E%3Cpath fill='%23ef4444' d='M12 20.35l-1.3-.18C10.5 20.1 2 14.3 2 8.9 2 5.9 4.4 3.5 7.4 3.5c1.7 0 3.3.8 4.6 2.1 1.3-1.3 2.9-2.1 4.6-2.1 3 0 5.4 2.4 5.4 5.4 0 5.4-8.5 11.2-8.7 11.27L12 20.35z'/%3E%3C/svg%3E");
+  background-repeat: repeat-y;
+  background-size: 24px 32px;
+  transition: background-color 0.25s ease;
+}
+
+/* Soft QWERTY keyboard */
+.keyboard {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  align-items: center;
+  margin-top: 2px;
+}
+
+.keyboard-row {
+  display: flex;
+  flex-wrap: nowrap;
+  justify-content: center;
+  gap: 8px;
+}
+
+.key {
+  width: 48px;
+  height: 48px;
+  border: none;
+  border-radius: var(--radius-key);
+  background: var(--bg-key);
+  color: var(--text-heading);
+  font-size: 1rem;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease, opacity 0.15s ease;
+}
+
+.key:hover {
+  background: var(--bg-key-hover);
+}
+
+.key:active {
+  transform: scale(0.94);
+}
+
+/* Bottom actions: Reset + Locked Next Level */
+.actions {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.reset-btn,
+.next-btn {
+  appearance: none;
+  border-radius: 10px;
+  font-family: inherit;
+  font-size: 0.92rem;
+  font-weight: 700;
+  padding: 11px 22px;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  transition: background 0.15s ease, color 0.15s ease, border-color 0.15s ease,
+    opacity 0.15s ease, transform 0.1s ease;
+}
+
+.reset-btn {
+  border: 1.5px solid var(--border-strong);
+  background: var(--bg-card);
+  color: var(--text-heading);
+  cursor: pointer;
+}
+
+.reset-btn:hover {
+  background: var(--bg-subtle);
+}
+
+/* Locked by default while playing; unlocked in each level's win chain */
+.next-btn {
+  border: 1.5px solid var(--border-main);
+  background: var(--bg-subtle);
+  color: var(--text-muted);
+  pointer-events: none;
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
+.next-btn::before {
+  content: "\1F512";
+  font-size: 0.86rem;
+}
+
+/* Overlay Next Level button is always unlocked */
+.overlay-next-btn {
+  border: 1.5px solid var(--accent-primary);
+  background: var(--accent-primary);
+  color: #ffffff;
+  pointer-events: auto;
+  opacity: 1;
+  cursor: pointer;
+}
+
+.overlay-next-btn::before {
+  content: none;
+}
+
+.overlay-next-btn:hover {
+  background: var(--accent-primary-hover);
+  border-color: var(--accent-primary-hover);
+}
+
+/* Hidden spacer helper */
+.lose-step {
+  display: none;
+}
+
+/* Overlay cards */
+.win-overlay,
+.lose-trigger {
+  display: none;
+}
+
+.overlay-card {
+  width: min(92vw, 380px);
+  background: var(--bg-card);
+  color: var(--text-main);
+  border-radius: 20px;
+  padding: 28px 24px;
+  text-align: center;
+  border: 1.5px solid var(--border-strong);
+  box-shadow: 0 26px 64px rgba(15, 23, 42, 0.28);
+}
+
+.overlay-win {
+  border-color: var(--accent-correct);
+}
+
+.overlay-lose {
+  border-color: var(--accent-wrong);
+}
+
+.overlay-badge {
+  margin: 0 0 6px;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+}
+
+.overlay-win .overlay-badge {
+  color: var(--accent-correct);
+}
+
+.overlay-lose .overlay-badge {
+  color: var(--accent-wrong);
+}
+
+.overlay-title {
+  margin: 0;
+  font-size: 1.9rem;
+  font-weight: 800;
+  color: var(--text-heading);
+}
+
+.overlay-text {
+  margin: 10px 0 20px;
+  font-size: 1rem;
+  color: var(--text-muted);
+}
+
+.overlay-text strong {
+  color: var(--text-heading);
+  letter-spacing: 0.1em;
+}
+
+.overlay-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.overlay-reset-btn,
+.overlay-next-btn {
+  width: 100%;
+}
+
+/* Mobile responsiveness */
+@media (max-width: 640px) {
+  .game {
+    padding: 18px 14px 22px;
+    gap: 18px;
+  }
+
+  .top-bar {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    row-gap: 4px;
+  }
+
+  .top-spacer {
+    display: none;
+  }
+
+  .game-title {
+    font-size: 1.45rem;
+  }
+
+  .board {
+    grid-template-columns: 1fr;
+    justify-items: center;
+    gap: 18px;
+  }
+
+  .slot {
+    width: 38px;
+    height: 46px;
+  }
+
+  .letter {
+    font-size: 1.75rem;
+  }
+
+  .keyboard-row {
+    gap: 5px;
+  }
+
+  .key {
+    width: 31px;
+    height: 40px;
+    font-size: 0.85rem;
+    border-radius: 7px;
+  }
+}

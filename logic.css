@@ -1,0 +1,144 @@
+/* ==========================================================================
+   logic.css
+   100% generic state styles for ANY secret word:
+   - Correct keys turn soft emerald green & lock
+   - Wrong keys softly fade (no harsh X) & lock
+   - Hint toggle drawer
+   - Focus accessibility rings & pop animations
+   ========================================================================== */
+
+/* 1. Correct keys */
+.key-input.correct:checked#key-a ~ .keyboard label[for="key-a"],
+.key-input.correct:checked#key-b ~ .keyboard label[for="key-b"],
+.key-input.correct:checked#key-c ~ .keyboard label[for="key-c"],
+.key-input.correct:checked#key-d ~ .keyboard label[for="key-d"],
+.key-input.correct:checked#key-e ~ .keyboard label[for="key-e"],
+.key-input.correct:checked#key-f ~ .keyboard label[for="key-f"],
+.key-input.correct:checked#key-g ~ .keyboard label[for="key-g"],
+.key-input.correct:checked#key-h ~ .keyboard label[for="key-h"],
+.key-input.correct:checked#key-i ~ .keyboard label[for="key-i"],
+.key-input.correct:checked#key-j ~ .keyboard label[for="key-j"],
+.key-input.correct:checked#key-k ~ .keyboard label[for="key-k"],
+.key-input.correct:checked#key-l ~ .keyboard label[for="key-l"],
+.key-input.correct:checked#key-m ~ .keyboard label[for="key-m"],
+.key-input.correct:checked#key-n ~ .keyboard label[for="key-n"],
+.key-input.correct:checked#key-o ~ .keyboard label[for="key-o"],
+.key-input.correct:checked#key-p ~ .keyboard label[for="key-p"],
+.key-input.correct:checked#key-q ~ .keyboard label[for="key-q"],
+.key-input.correct:checked#key-r ~ .keyboard label[for="key-r"],
+.key-input.correct:checked#key-s ~ .keyboard label[for="key-s"],
+.key-input.correct:checked#key-t ~ .keyboard label[for="key-t"],
+.key-input.correct:checked#key-u ~ .keyboard label[for="key-u"],
+.key-input.correct:checked#key-v ~ .keyboard label[for="key-v"],
+.key-input.correct:checked#key-w ~ .keyboard label[for="key-w"],
+.key-input.correct:checked#key-x ~ .keyboard label[for="key-x"],
+.key-input.correct:checked#key-y ~ .keyboard label[for="key-y"],
+.key-input.correct:checked#key-z ~ .keyboard label[for="key-z"] {
+  background: var(--accent-correct);
+  color: #ffffff;
+  pointer-events: none;
+  cursor: default;
+}
+
+/* 2. Wrong keys (calm fade, no harsh red X) */
+.key-input.wrong:checked#key-a ~ .keyboard label[for="key-a"],
+.key-input.wrong:checked#key-b ~ .keyboard label[for="key-b"],
+.key-input.wrong:checked#key-c ~ .keyboard label[for="key-c"],
+.key-input.wrong:checked#key-d ~ .keyboard label[for="key-d"],
+.key-input.wrong:checked#key-e ~ .keyboard label[for="key-e"],
+.key-input.wrong:checked#key-f ~ .keyboard label[for="key-f"],
+.key-input.wrong:checked#key-g ~ .keyboard label[for="key-g"],
+.key-input.wrong:checked#key-h ~ .keyboard label[for="key-h"],
+.key-input.wrong:checked#key-i ~ .keyboard label[for="key-i"],
+.key-input.wrong:checked#key-j ~ .keyboard label[for="key-j"],
+.key-input.wrong:checked#key-k ~ .keyboard label[for="key-k"],
+.key-input.wrong:checked#key-l ~ .keyboard label[for="key-l"],
+.key-input.wrong:checked#key-m ~ .keyboard label[for="key-m"],
+.key-input.wrong:checked#key-n ~ .keyboard label[for="key-n"],
+.key-input.wrong:checked#key-o ~ .keyboard label[for="key-o"],
+.key-input.wrong:checked#key-p ~ .keyboard label[for="key-p"],
+.key-input.wrong:checked#key-q ~ .keyboard label[for="key-q"],
+.key-input.wrong:checked#key-r ~ .keyboard label[for="key-r"],
+.key-input.wrong:checked#key-s ~ .keyboard label[for="key-s"],
+.key-input.wrong:checked#key-t ~ .keyboard label[for="key-t"],
+.key-input.wrong:checked#key-u ~ .keyboard label[for="key-u"],
+.key-input.wrong:checked#key-v ~ .keyboard label[for="key-v"],
+.key-input.wrong:checked#key-w ~ .keyboard label[for="key-w"],
+.key-input.wrong:checked#key-x ~ .keyboard label[for="key-x"],
+.key-input.wrong:checked#key-y ~ .keyboard label[for="key-y"],
+.key-input.wrong:checked#key-z ~ .keyboard label[for="key-z"] {
+  background: var(--bg-key-used);
+  color: var(--text-faint);
+  opacity: 0.7;
+  pointer-events: none;
+  cursor: default;
+}
+
+/* 3. Interactive Hint Toggle */
+#hint-toggle:checked ~ .board .hint-drawer {
+  display: block;
+  animation: card-pop-in 0.2s ease forwards;
+}
+
+/* 4. Focus Accessibility */
+#key-a:focus-visible ~ .keyboard label[for="key-a"],
+#key-b:focus-visible ~ .keyboard label[for="key-b"],
+#key-c:focus-visible ~ .keyboard label[for="key-c"],
+#key-d:focus-visible ~ .keyboard label[for="key-d"],
+#key-e:focus-visible ~ .keyboard label[for="key-e"],
+#key-f:focus-visible ~ .keyboard label[for="key-f"],
+#key-g:focus-visible ~ .keyboard label[for="key-g"],
+#key-h:focus-visible ~ .keyboard label[for="key-h"],
+#key-i:focus-visible ~ .keyboard label[for="key-i"],
+#key-j:focus-visible ~ .keyboard label[for="key-j"],
+#key-k:focus-visible ~ .keyboard label[for="key-k"],
+#key-l:focus-visible ~ .keyboard label[for="key-l"],
+#key-m:focus-visible ~ .keyboard label[for="key-m"],
+#key-n:focus-visible ~ .keyboard label[for="key-n"],
+#key-o:focus-visible ~ .keyboard label[for="key-o"],
+#key-p:focus-visible ~ .keyboard label[for="key-p"],
+#key-q:focus-visible ~ .keyboard label[for="key-q"],
+#key-r:focus-visible ~ .keyboard label[for="key-r"],
+#key-s:focus-visible ~ .keyboard label[for="key-s"],
+#key-t:focus-visible ~ .keyboard label[for="key-t"],
+#key-u:focus-visible ~ .keyboard label[for="key-u"],
+#key-v:focus-visible ~ .keyboard label[for="key-v"],
+#key-w:focus-visible ~ .keyboard label[for="key-w"],
+#key-x:focus-visible ~ .keyboard label[for="key-x"],
+#key-y:focus-visible ~ .keyboard label[for="key-y"],
+#key-z:focus-visible ~ .keyboard label[for="key-z"] {
+  outline: 2.5px solid var(--accent-primary);
+  outline-offset: 2px;
+}
+
+/* 5. Shared animations */
+@keyframes letter-pop {
+  0% {
+    opacity: 0;
+    transform: translateY(8px) scale(0.85);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes overlay-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes card-pop-in {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}

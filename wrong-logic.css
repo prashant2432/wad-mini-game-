@@ -1,0 +1,110 @@
+/* ==========================================================================
+   wrong-logic.css
+   100% generic wrong-guess threshold engine for ANY secret word:
+   - Powers all 6 discrete body parts (Head -> Right Leg)
+   - Powers all 6 hearts (red -> gray right-to-left)
+   - Powers the compact auto-hint lifeline (unlocks at 4 wrong guesses)
+   - Triggers exact 6th-wrong-guess Game Over overlay (-600vh push trick)
+   ========================================================================== */
+
+/* 1. Threshold spacer activation */
+.key-input.wrong:checked#key-a ~ .board .thresh-step.step-a,
+.key-input.wrong:checked#key-b ~ .board .thresh-step.step-b,
+.key-input.wrong:checked#key-c ~ .board .thresh-step.step-c,
+.key-input.wrong:checked#key-d ~ .board .thresh-step.step-d,
+.key-input.wrong:checked#key-e ~ .board .thresh-step.step-e,
+.key-input.wrong:checked#key-f ~ .board .thresh-step.step-f,
+.key-input.wrong:checked#key-g ~ .board .thresh-step.step-g,
+.key-input.wrong:checked#key-h ~ .board .thresh-step.step-h,
+.key-input.wrong:checked#key-i ~ .board .thresh-step.step-i,
+.key-input.wrong:checked#key-j ~ .board .thresh-step.step-j,
+.key-input.wrong:checked#key-k ~ .board .thresh-step.step-k,
+.key-input.wrong:checked#key-l ~ .board .thresh-step.step-l,
+.key-input.wrong:checked#key-m ~ .board .thresh-step.step-m,
+.key-input.wrong:checked#key-n ~ .board .thresh-step.step-n,
+.key-input.wrong:checked#key-o ~ .board .thresh-step.step-o,
+.key-input.wrong:checked#key-p ~ .board .thresh-step.step-p,
+.key-input.wrong:checked#key-q ~ .board .thresh-step.step-q,
+.key-input.wrong:checked#key-r ~ .board .thresh-step.step-r,
+.key-input.wrong:checked#key-s ~ .board .thresh-step.step-s,
+.key-input.wrong:checked#key-t ~ .board .thresh-step.step-t,
+.key-input.wrong:checked#key-u ~ .board .thresh-step.step-u,
+.key-input.wrong:checked#key-v ~ .board .thresh-step.step-v,
+.key-input.wrong:checked#key-w ~ .board .thresh-step.step-w,
+.key-input.wrong:checked#key-x ~ .board .thresh-step.step-x,
+.key-input.wrong:checked#key-y ~ .board .thresh-step.step-y,
+.key-input.wrong:checked#key-z ~ .board .thresh-step.step-z {
+  display: block;
+}
+
+/* 2. Exact 6th-wrong-guess Game Over overlay (-600vh push trick) */
+.lose-trigger {
+  display: block;
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100vh;
+  z-index: 50;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.lose-inner {
+  position: relative;
+  top: -600vh;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  pointer-events: none;
+}
+
+.lose-step {
+  display: none;
+  width: 100%;
+  height: 100vh;
+  flex-shrink: 0;
+  pointer-events: none;
+}
+
+.lose-panel {
+  width: 100%;
+  height: 100vh;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+  background: rgba(15, 23, 42, 0.36);
+  backdrop-filter: blur(2.5px);
+  pointer-events: auto;
+}
+
+.key-input.wrong:checked#key-a ~ .lose-trigger .lose-step-a,
+.key-input.wrong:checked#key-b ~ .lose-trigger .lose-step-b,
+.key-input.wrong:checked#key-c ~ .lose-trigger .lose-step-c,
+.key-input.wrong:checked#key-d ~ .lose-trigger .lose-step-d,
+.key-input.wrong:checked#key-e ~ .lose-trigger .lose-step-e,
+.key-input.wrong:checked#key-f ~ .lose-trigger .lose-step-f,
+.key-input.wrong:checked#key-g ~ .lose-trigger .lose-step-g,
+.key-input.wrong:checked#key-h ~ .lose-trigger .lose-step-h,
+.key-input.wrong:checked#key-i ~ .lose-trigger .lose-step-i,
+.key-input.wrong:checked#key-j ~ .lose-trigger .lose-step-j,
+.key-input.wrong:checked#key-k ~ .lose-trigger .lose-step-k,
+.key-input.wrong:checked#key-l ~ .lose-trigger .lose-step-l,
+.key-input.wrong:checked#key-m ~ .lose-trigger .lose-step-m,
+.key-input.wrong:checked#key-n ~ .lose-trigger .lose-step-n,
+.key-input.wrong:checked#key-o ~ .lose-trigger .lose-step-o,
+.key-input.wrong:checked#key-p ~ .lose-trigger .lose-step-p,
+.key-input.wrong:checked#key-q ~ .lose-trigger .lose-step-q,
+.key-input.wrong:checked#key-r ~ .lose-trigger .lose-step-r,
+.key-input.wrong:checked#key-s ~ .lose-trigger .lose-step-s,
+.key-input.wrong:checked#key-t ~ .lose-trigger .lose-step-t,
+.key-input.wrong:checked#key-u ~ .lose-trigger .lose-step-u,
+.key-input.wrong:checked#key-v ~ .lose-trigger .lose-step-v,
+.key-input.wrong:checked#key-w ~ .lose-trigger .lose-step-w,
+.key-input.wrong:checked#key-x ~ .lose-trigger .lose-step-x,
+.key-input.wrong:checked#key-y ~ .lose-trigger .lose-step-y,
+.key-input.wrong:checked#key-z ~ .lose-trigger .lose-step-z {
+  display: block;
+}
