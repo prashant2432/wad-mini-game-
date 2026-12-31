@@ -1,5 +1,7 @@
 # Hangman (Pure HTML & CSS — Zero JavaScript)
 
+https://prashant2432.github.io/wad-mini-game-/
+
 A minimalist, zero-JavaScript Hangman game built purely with HTML and CSS state machines.
 
 ## Features
